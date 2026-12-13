@@ -785,6 +785,7 @@ async function startSevenMinWorkout(settingKey = 'sevenMinWorkoutId') {
     timeLeft: 10,
     exerciseDuration: 30,
     restDuration,
+    paused: false,
   };
 
   renderSevenMinView();
@@ -831,8 +832,10 @@ function renderSevenMinView() {
       <div class="seven-min-exercise-name">${escapeHTML(mainText)}</div>
       ${nextText ? `<div class="seven-min-next">Next: ${escapeHTML(nextText)}</div>` : '<div class="seven-min-next-placeholder"></div>'}
       <div class="seven-min-timer${isWarning ? ' warning' : ''}">${escapeHTML(timerStr)}</div>
+      ${s.paused ? '<div style="font-size:11px;font-weight:700;letter-spacing:2px;color:var(--text-3);margin-top:-20px;margin-bottom:4px">PAUSED</div>' : '<div style="min-height:20px;margin-top:-20px;margin-bottom:4px"></div>'}
       <div class="seven-min-dots">${dots}</div>
       <div class="seven-min-controls">
+        <button class="btn ${s.paused ? 'btn-primary' : 'btn-secondary'}" onclick="toggleSevenMinPause()">${s.paused ? 'Resume' : 'Pause'}</button>
         <button class="btn btn-secondary" onclick="skipSevenMinPhase()">Skip</button>
         <button class="btn btn-danger" onclick="confirmQuitSevenMin()">Quit</button>
       </div>
@@ -871,9 +874,24 @@ function tickSevenMin() {
   renderSevenMinView();
 }
 
+function toggleSevenMinPause() {
+  const s = _sevenMinState;
+  if (!s) return;
+  if (s.paused) {
+    s.paused = false;
+    _sevenMinInterval = setInterval(tickSevenMin, 1000);
+  } else {
+    s.paused = true;
+    clearInterval(_sevenMinInterval);
+    _sevenMinInterval = null;
+  }
+  renderSevenMinView();
+}
+
 function skipSevenMinPhase() {
   const s = _sevenMinState;
   if (!s) return;
+  s.paused = false;
   clearInterval(_sevenMinInterval);
   _sevenMinInterval = null;
 
